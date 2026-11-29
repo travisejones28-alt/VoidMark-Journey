@@ -1,12 +1,11 @@
 ## Interface: 16001
 ## Title: VoidMark Journey
-## Notes: Leveling companion: XP/hour, time to level, rested XP, Cozy Sleeping Bag timer, XP food reminder, alts and ding history, LFG guild invites.
+## Notes: Leveling companion: XP/hour, time to level, rested XP, Cozy Sleeping Bag timer, XP food reminder, alts and ding history.
 ## Author: VoidMark
-## Version: 0.1.14
+## Version: 0.1.15
 ## SavedVariables: VoidMarkJourneyDB
 Help.lua
 VoidMarkJourney.lua
 Link.lua
 Food.lua
 AutoInvite.lua
-GuildInvite.lua
