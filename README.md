@@ -12,7 +12,7 @@ it doesn't touch quests or routes, only the numbers they don't show.
   Shift+drag to move, Shift+right-click to clear.
 - **Alts** — every character's level and rested XP, including rested built up while logged out.
   Characters on your **other WoW account** are listed too (marked *other account*): whenever a character from each account is online at the same time, the two swap their character lists. Your VoidMark Market sync partner is linked automatically; otherwise `/journey link First Surname` with one of the other account's characters.
-- **Guild invites from LFG** — in the Looking For Group window, search (e.g. `30-40`) and click **Guild Invite** at the bottom: each click invites the next player with no guild, skipping anyone you invited in the last 7 days. Or right-click a player there → **Guild Invite** to put them on the button, then click it. Only shows if your rank can invite.
+- **Guild invites from LFG** — in the Looking For Group window, search (e.g. `30-40`), click **Guild Invite**, press **Enter**. It types `/ginvite` for the next player with no guild; repeat down the list. Counted once the game confirms; skipped for 7 days. Right-click a player there → **Guild Invite** for that one. (Forever blocks addons and macros from sending guild invites, so the Enter press is yours.)
 - **Dings** — each level with date, zone, time played that level, and deaths.
 
 ## Commands
