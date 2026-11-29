@@ -116,6 +116,7 @@ local HELP={title='VoidMark Journey: Help & commands',
  {title='Every VoidMark addon',commands={
   {'Whisper "inv" or "invite"','From one of your Voidmark characters: you get a group invite.'}}},
  {title='FAQ',faq={
+  {'How do I find players with no guild to invite?','Open the Looking For Group window, search (e.g. 20-24) and click "No guild" at the bottom. Players already in a guild fade out. Right-click a bright one, pick Copy Character Name, then type /ginvite and paste with Ctrl+V. Forever only allows guild invites you send yourself.'},
   {'How is XP/hour worked out?','From the XP you earned in the last 10 minutes. It handles level-ups. /journey reset starts it again.'},
   {'Why does XP/hour say "earn some XP to start the clock"?','It needs some XP first. Kill something or turn in a quest.'},
   {'What does the blue part of the bar mean?','Your rested XP, shown on top of the XP bar.'},

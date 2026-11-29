@@ -12,6 +12,7 @@ it doesn't touch quests or routes, only the numbers they don't show.
   Shift+drag to move, Shift+right-click to clear.
 - **Alts** — every character's level and rested XP, including rested built up while logged out.
   Characters on your **other WoW account** are listed too (marked *other account*): whenever a character from each account is online at the same time, the two swap their character lists. Your VoidMark Market sync partner is linked automatically; otherwise `/journey link First Surname` with one of the other account's characters.
+- **No guild filter** — in the Looking For Group window, click **No guild** at the bottom: players already in a guild fade out. Right-click a bright one → **Copy Character Name**, then `/ginvite ` + Ctrl+V. (Forever only allows guild invites you send yourself.)
 - **Dings** — each level with date, zone, time played that level, and deaths.
 
 ## Commands

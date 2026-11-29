@@ -35,3 +35,8 @@ local t,n=VoidMarkJourneyHelp.Text('bag'); assert(n>0 and t:find('/journey bagal
 """)
 print('PASS: Help lists all /journey commands and opens')
 
+
+# No guild filter standalone test
+G=LuaRuntime(unpack_returned_tuples=True)
+G.execute('arg={%r}'%str(ROOT/'NoGuildFilter.lua'))
+G.execute((Path(__file__).parent/'no_guild_test.lua').read_text())
