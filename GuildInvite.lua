@@ -4,6 +4,8 @@
 --    next player in the results who has no guild and hasn't been invited by
 --    you in the last 7 days. Search (e.g. 30-40), then click through the list.
 -- One invite per click on purpose: it keeps you clear of spam/throttle limits.
+-- Blizzard blocks addons from calling guild invite directly, so the button is a
+-- secure button that runs "/ginvite Name" on your click (the same as typing it).
 -- Only shows when your guild rank is allowed to invite.
 local GI = {}
 _G.VoidMarkJourneyGuildInvite = GI
@@ -41,15 +43,14 @@ function GI.RecentlyInvited(name)
     return type(t) == "number" and (time() - t) < REINVITE_AFTER
 end
 
-function GI.Invite(name)
-    if type(name) ~= "string" or name == "" then return false end
-    local ok
-    if C_GuildInfo and C_GuildInfo.Invite then ok = pcall(C_GuildInfo.Invite, name)
-    elseif GuildInvite then ok = pcall(GuildInvite, name) end
-    if not ok then return false end
+function GI.MarkSent(name)
+    if type(name) ~= "string" or name == "" then return end
     GI.Log()[name] = time()
     say("guild invite sent to " .. name)
-    return true
+end
+
+function GI.Macro(name)
+    return (SLASH_GUILD_INVITE1 or "/ginvite") .. " " .. name
 end
 
 local function myName()
@@ -85,12 +86,12 @@ function GI.Queue()
     return q
 end
 
-function GI.InviteNext()
-    if not GI.CanInvite() then say("your guild rank can't invite."); return nil end
-    local q = GI.Queue()
-    if #q == 0 then say("nobody left to invite in this search."); return nil end
-    GI.Invite(q[1])
-    return q[1]
+-- Who the button invites on the next click: a right-clicked pick, else the
+-- next player in the results.
+function GI.Next()
+    if GI.pick and not GI.RecentlyInvited(GI.pick) then return GI.pick end
+    GI.pick = nil
+    return GI.Queue()[1]
 end
 
 -- The menu splits "First Surname" into name + surname; rebuild the full name,
@@ -114,43 +115,76 @@ local function fromLFG(contextData)
     return LFGWhoListFrame ~= nil and LFGWhoListFrame:IsShown() and true or false
 end
 
+-- Menu clicks can't send the invite themselves (Blizzard blocks that), so the
+-- right-click entry puts that player on the Guild Invite button: one more click sends it.
 function GI.AddToMenu(owner, rootDescription, contextData)
     if not fromLFG(contextData) or not GI.CanInvite() then return end
     local full = GI.FullName(contextData)
     if not full then return end
     rootDescription:CreateDivider()
-    rootDescription:CreateButton("Guild Invite", function() GI.Invite(full); GI.Refresh() end)
+    rootDescription:CreateButton("Guild Invite", function()
+        GI.pick = full
+        GI.Refresh()
+        say("click |cffffd200Guild Invite|r at the bottom of the list to invite " .. full .. ".")
+    end)
 end
 
--- "Guild Invite" button on the LFG people list.
+local function InCombat() return InCombatLockdown and InCombatLockdown() end
+
+local function short(name)
+    local first = name:match("^(%S+)") or name
+    return first
+end
+
+-- Secure "Guild Invite" button on the LFG people list.
 local btn
 function GI.Refresh()
     if not btn then return end
+    if InCombat() then GI.dirty = true; return end -- secure button: no changes in combat
+    GI.dirty = nil
     if not GI.CanInvite() then btn:Hide(); return end
     btn:Show()
-    local left = #GI.Queue()
-    btn:SetText(("Guild Invite (%d)"):format(left))
-    if left > 0 then btn:Enable() else btn:Disable() end
+    local nextName = GI.Next()
+    GI.current = nextName
+    btn:SetAttribute("type", "macro")
+    btn:SetAttribute("macrotext", nextName and GI.Macro(nextName) or "")
+    if GI.pick then
+        btn:SetText("Invite " .. short(GI.pick))
+    else
+        btn:SetText(("Guild Invite (%d)"):format(#GI.Queue()))
+    end
+    if nextName then btn:Enable() else btn:Disable() end
+end
+
+-- After the secure click ran /ginvite: log it and load the next player.
+function GI.AfterClick()
+    if GI.current then
+        GI.MarkSent(GI.current)
+        if GI.pick == GI.current then GI.pick = nil end
+    end
+    GI.Refresh()
 end
 
 function GI.AttachButton()
-    if btn or not LFGWhoListFrame or not CreateFrame then return end
-    btn = CreateFrame("Button", "VoidMarkJourneyGuildInviteButton", LFGWhoListFrame, "UIPanelButtonTemplate")
+    if btn or not LFGWhoListFrame or not CreateFrame or InCombat() then return end
+    btn = CreateFrame("Button", "VoidMarkJourneyGuildInviteButton", LFGWhoListFrame, "SecureActionButtonTemplate,UIPanelButtonTemplate")
     btn:SetSize(130, 22)
     btn:SetPoint("BOTTOMLEFT", LFGWhoListFrame, "BOTTOMLEFT", 12, 8)
-    btn:SetScript("OnClick", function() GI.InviteNext(); GI.Refresh() end)
+    btn:RegisterForClicks("LeftButtonUp")
+    btn:SetAttribute("useOnKeyDown", false) -- fire on release, once per click
+    btn:SetAttribute("type", "macro")
+    btn:SetScript("PostClick", GI.AfterClick)
     btn:SetScript("OnEnter", function(self)
         if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("Guild Invite")
-        local q = GI.Queue()
         GameTooltip:AddLine("Each click invites the next player here with no guild.", 1, 1, 1, true)
         GameTooltip:AddLine("Skips anyone you invited in the last 7 days.", 1, 1, 1, true)
-        if q[1] then GameTooltip:AddLine("Next: " .. q[1], 0.6, 0.4, 1) end
+        if GI.current then GameTooltip:AddLine("Next: " .. GI.current, 0.6, 0.4, 1) end
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
-    if LFGWhoListFrame.HookScript then LFGWhoListFrame:HookScript("OnShow", GI.Refresh) end
+    if LFGWhoListFrame.HookScript then LFGWhoListFrame:HookScript("OnShow", function() GI.Refresh() end) end
     GI.button = btn
     GI.Refresh()
 end
@@ -164,14 +198,13 @@ end
 
 if CreateFrame then
     local f = CreateFrame("Frame")
-    f:RegisterEvent("PLAYER_LOGIN")
-    f:RegisterEvent("ADDON_LOADED")
-    f:RegisterEvent("WHO_LIST_UPDATE")
-    f:RegisterEvent("PLAYER_GUILD_UPDATE")
+    for _, ev in ipairs({ "PLAYER_LOGIN", "ADDON_LOADED", "WHO_LIST_UPDATE", "PLAYER_GUILD_UPDATE", "PLAYER_REGEN_ENABLED" }) do
+        f:RegisterEvent(ev)
+    end
     f:SetScript("OnEvent", function(_, event)
         GI.HookMenu()
         GI.AttachButton() -- LFG window loads on demand; attach once it exists
-        GI.Refresh()
+        if event ~= "PLAYER_REGEN_ENABLED" or GI.dirty then GI.Refresh() end
     end)
     GI.frame = f
 end

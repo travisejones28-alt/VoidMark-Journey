@@ -116,7 +116,7 @@ local HELP={title='VoidMark Journey: Help & commands',
  {title='Every VoidMark addon',commands={
   {'Whisper "inv" or "invite"','From one of your Voidmark characters: you get a group invite.'}}},
  {title='FAQ',faq={
-  {'How do I mass guild invite?','Open the Looking For Group window and search (e.g. 30-40). Click the Guild Invite button at the bottom: each click invites the next player with no guild, skipping anyone you invited in the last 7 days. You can also right-click a player there and pick Guild Invite. Only shows if your guild rank can invite.'},
+  {'How do I mass guild invite?','Open the Looking For Group window and search (e.g. 30-40). Click the Guild Invite button at the bottom: each click invites the next player with no guild, skipping anyone you invited in the last 7 days. You can also right-click a player there and pick Guild Invite, then click the button to send it. Only shows if your guild rank can invite.'},
   {'How is XP/hour worked out?','From the XP you earned in the last 10 minutes. It handles level-ups. /journey reset starts it again.'},
   {'Why does XP/hour say "earn some XP to start the clock"?','It needs some XP first. Kill something or turn in a quest.'},
   {'What does the blue part of the bar mean?','Your rested XP, shown on top of the XP bar.'},
