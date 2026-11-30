@@ -2,6 +2,7 @@
 ## Title: VoidMark Journey
 ## Notes: Leveling companion: XP/hour, time to level, rested XP, Cozy Sleeping Bag timer, XP food reminder, alts and ding history.
 ## Author: VoidMark
+## X-License: All Rights Reserved (c) 2026 Travis Jones
 ## Version: 0.1.17
 ## SavedVariables: VoidMarkJourneyDB
 Help.lua
