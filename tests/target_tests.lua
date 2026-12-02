@@ -29,16 +29,13 @@ eq(#S.targets,2); assert(not box:GetAttribute('macrotext'):find('Skitterer'),'ma
 COMBAT=false; Emit('PLAYER_REGEN_ENABLED')
 assert(box:GetAttribute('macrotext'):find('/targetexact Sand Skitterer',1,true),'macro updated after combat')
 
--- Nameplate alert: green + one sound, throttled; dead ones don't count.
+-- Nameplate watch: green, no sound; dead ones don't count.
 local s0=sounds
 units.nameplate1={name='Sand Skitterer'}
 Emit('NAME_PLATE_UNIT_ADDED','nameplate1')
-eq(sounds,s0+1,'sound on sight'); assert(box.Label:GetText():find('Sand Skitterer'),'shows found mob')
-units.nameplate2={name='Sand Skitterer'}; Emit('NAME_PLATE_UNIT_ADDED','nameplate2'); eq(sounds,s0+1,'throttled')
-units.nameplate1.dead=true; units.nameplate2.dead=true; Emit('UNIT_HEALTH','nameplate1')
+eq(sounds,s0,'no sound'); assert(box.Label:GetText():find('7cff7cSand Skitterer'),'shows found mob')
+units.nameplate1.dead=true; Emit('UNIT_HEALTH','nameplate1')
 assert(not box.Label:GetText():find('7cff7c'),'dead mob not shown as found')
-S.targetSound=false; NOW=NOW+60; units.nameplate3={name='Rock Stalker'}; Emit('NAME_PLATE_UNIT_ADDED','nameplate3'); eq(sounds,s0+1,'sound off')
-S.targetSound=nil
 Emit('NAME_PLATE_UNIT_REMOVED','nameplate1')
 
 -- Remove via x; limit of 6; macro stays under 255.
@@ -50,6 +47,5 @@ J.Target.Clear(); eq(#S.targets,0); eq(box:GetAttribute('macrotext'),nil)
 -- Slash toggle; can't toggle in combat.
 SlashCmdList.VOIDMARKJOURNEY('target'); assert(not box:IsShown(),'slash hides')
 COMBAT=true; SlashCmdList.VOIDMARKJOURNEY('target'); assert(not box:IsShown()); COMBAT=false
-SlashCmdList.VOIDMARKJOURNEY('targetsound'); eq(S.targetSound,false); SlashCmdList.VOIDMARKJOURNEY('targetsound'); eq(S.targetSound,true)
 UnitName=oldName
 print('PASS: target box')

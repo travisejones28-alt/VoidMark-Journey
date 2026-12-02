@@ -604,10 +604,9 @@ SlashCmdList.VOIDMARKJOURNEY = function(msg)
     elseif msg == "bagalert" then DB.settings.bagAlert = not DB.settings.bagAlert; Print("Sleeping bag alert " .. (DB.settings.bagAlert and "on." or "off."))
     elseif msg == "food" then if J.Food then J.Food.Toggle() end
     elseif msg == "target" then if J.Target then J.Target.Toggle() end
-    elseif msg == "targetsound" then DB.settings.targetSound = DB.settings.targetSound == false; Print("Target box sound " .. (DB.settings.targetSound and "on." or "off."))
     elseif msg == "foodalert" then DB.settings.foodAlert = not DB.settings.foodAlert; Print("XP food alert " .. (DB.settings.foodAlert and "on." or "off."))
     elseif msg:match("^help") or msg == "faq" or msg == "commands" then
         if _G.VoidMarkJourneyHelp then _G.VoidMarkJourneyHelp.Open(msg:match("^help%s+(.+)$")) return end
-        Print("/journey - show/hide  ·  alts  ·  dings  ·  lock  ·  reset (XP/hr)  ·  bagalert  ·  food  ·  foodalert  ·  target  ·  targetsound  ·  help")
+        Print("/journey - show/hide  ·  alts  ·  dings  ·  lock  ·  reset (XP/hr)  ·  bagalert  ·  food  ·  foodalert  ·  target  ·  help")
     else J.Toggle() end
 end

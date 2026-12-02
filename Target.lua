@@ -5,7 +5,7 @@
 -- VoidMark Journey: farm target box.
 -- A list of mob names you're farming. Click the box (or its key binding) to
 -- target the nearest one. When one shows up on your nameplates the box turns
--- green and plays a sound. Blizzard only lets a click target, never the addon
+-- green (no sound). Blizzard only lets a click target, never the addon
 -- by itself, and the list can't change in combat (it updates after).
 local J = VoidMarkJourney
 local Target = {}
@@ -13,12 +13,10 @@ J.Target = Target
 
 local MAX_NAMES = 6
 local MACRO_LIMIT = 255
-local ALERT_GAP = 15        -- seconds before the same mob can beep again
 
 local box, rows
 local pending, syncLater
 local seen = {}             -- nameplate unit -> name
-local lastAlert = {}        -- name -> GetTime()
 
 local function settings() return J.DB.settings end
 local function InCombat() return InCombatLockdown and InCombatLockdown() end
@@ -237,23 +235,11 @@ function Target.Toggle(show)
 end
 
 ---------------------------------------------------------------------------
--- Nameplate alert
+-- Nameplate watch
 ---------------------------------------------------------------------------
 local function OnPlate(unit)
     local name = J.Safe(UnitName, unit)
-    if type(name) ~= "string" then return end
-    seen[unit] = name
-    if not box or not box:IsShown() then return end
-    for _, n in ipairs(Names()) do
-        if n:lower() == name:lower() and not J.Safe(UnitIsDead, unit) then
-            local now = GetTime()
-            if settings().targetSound ~= false and (not lastAlert[n] or now - lastAlert[n] >= ALERT_GAP) then
-                lastAlert[n] = now
-                if PlaySound then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959, "Master") end
-            end
-            break
-        end
-    end
+    if type(name) == "string" then seen[unit] = name end
 end
 
 local events = CreateFrame("Frame")

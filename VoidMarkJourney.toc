@@ -3,7 +3,7 @@
 ## Notes: Leveling companion: XP/hour, time to level, rested XP, Cozy Sleeping Bag timer, XP food reminder, farm target box, alts and ding history.
 ## Author: VoidMark
 ## X-License: All Rights Reserved (c) 2026 Travis Jones
-## Version: 0.1.18
+## Version: 0.1.19
 ## SavedVariables: VoidMarkJourneyDB
 Help.lua
 VoidMarkJourney.lua
