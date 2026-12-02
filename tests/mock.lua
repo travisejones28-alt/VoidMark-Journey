@@ -36,7 +36,7 @@ printed={}; alerts=0; sounds=0
 DEFAULT_CHAT_FRAME={AddMessage=function(_,m) printed[#printed+1]=m end}
 RaidWarningFrame={}; function RaidNotice_AddMessage() alerts=alerts+1 end
 function PlaySound() sounds=sounds+1 end
-SOUNDKIT={READY_CHECK=8960}
+SOUNDKIT={READY_CHECK=8960,RAID_WARNING=8959}
 ChatTypeInfo={RAID_WARNING={r=1,g=1,b=1}}
 BackdropTemplateMixin={}
 local frames={}

@@ -483,7 +483,7 @@ end
 local function BuildUI()
     if frame then return end
     frame = CreateFrame("Frame", "VoidMarkJourneyFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-    frame:SetSize(330, 118)
+    frame:SetSize(380, 118)
     local p = DB.settings.point
     if type(p) == "table" and p[1] then frame:SetPoint(p[1], UIParent, p[2] or p[1], p[3] or 0, p[4] or 0)
     else frame:SetPoint("TOP", UIParent, "TOP", 0, -140) end
@@ -511,14 +511,17 @@ local function BuildUI()
     local food = SmallButton(frame, "Food", 38); food:SetPoint("RIGHT", alts, "LEFT", -4, 0)
     food:SetScript("OnClick", function() if J.Food then J.Food.Toggle() end end)
     frame.FoodButton = food
-    local help = SmallButton(frame, "?", 20); help:SetPoint("RIGHT", food, "LEFT", -4, 0)
+    local target = SmallButton(frame, "Target", 46); target:SetPoint("RIGHT", food, "LEFT", -4, 0)
+    target:SetScript("OnClick", function() if J.Target then J.Target.Toggle() end end)
+    frame.TargetButton = target
+    local help = SmallButton(frame, "?", 20); help:SetPoint("RIGHT", target, "LEFT", -4, 0)
     help:SetScript("OnClick", function() if _G.VoidMarkJourneyHelp then _G.VoidMarkJourneyHelp.Open() end end)
     frame.HelpButton = help
 
     frame.Level = Text(frame, "GameFontHighlight", 10, -28)
     -- XP bar with a rested overlay behind it.
     frame.RestBar = CreateFrame("StatusBar", nil, frame)
-    frame.RestBar:SetPoint("TOPLEFT", 10, -46); frame.RestBar:SetSize(310, 8)
+    frame.RestBar:SetPoint("TOPLEFT", 10, -46); frame.RestBar:SetSize(360, 8)
     frame.RestBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
     frame.RestBar:SetStatusBarColor(0.25, 0.45, 0.85, 0.55)
     frame.RestBar:SetMinMaxValues(0, 1)
@@ -600,9 +603,11 @@ SlashCmdList.VOIDMARKJOURNEY = function(msg)
     elseif msg == "reset" then session.start = GetTime(); session.gained = 0; session.samples = {}; Print("XP/hour reset."); J.Refresh()
     elseif msg == "bagalert" then DB.settings.bagAlert = not DB.settings.bagAlert; Print("Sleeping bag alert " .. (DB.settings.bagAlert and "on." or "off."))
     elseif msg == "food" then if J.Food then J.Food.Toggle() end
+    elseif msg == "target" then if J.Target then J.Target.Toggle() end
+    elseif msg == "targetsound" then DB.settings.targetSound = DB.settings.targetSound == false; Print("Target box sound " .. (DB.settings.targetSound and "on." or "off."))
     elseif msg == "foodalert" then DB.settings.foodAlert = not DB.settings.foodAlert; Print("XP food alert " .. (DB.settings.foodAlert and "on." or "off."))
     elseif msg:match("^help") or msg == "faq" or msg == "commands" then
         if _G.VoidMarkJourneyHelp then _G.VoidMarkJourneyHelp.Open(msg:match("^help%s+(.+)$")) return end
-        Print("/journey - show/hide  ·  alts  ·  dings  ·  lock  ·  reset (XP/hr)  ·  bagalert  ·  food  ·  foodalert  ·  help")
+        Print("/journey - show/hide  ·  alts  ·  dings  ·  lock  ·  reset (XP/hr)  ·  bagalert  ·  food  ·  foodalert  ·  target  ·  targetsound  ·  help")
     else J.Toggle() end
 end
